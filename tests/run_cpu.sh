@@ -7,4 +7,5 @@ cd "$(dirname "$0")/.."
 PY=${PYTHON:-python}
 step() { echo; echo "=== $1"; }
 step "1/1 token layouts of every family: tiling, budgets, packing"; $PY tests/test_layouts.py
+$PY tests/test_hopper.py
 echo; echo "all BudgetPix CPU tests passed"
