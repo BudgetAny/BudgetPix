@@ -1,0 +1,2 @@
+# Optional, after installing a CUDA build of PyTorch. Keep its matching Triton.
+triton>=3.4,<4
