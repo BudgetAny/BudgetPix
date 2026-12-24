@@ -34,6 +34,11 @@ runner, config = load_fast_runner(ckpt)
 images, stats = runner.generate(text, mask, noise, budget=512, pooled=True)
 ```
 
+The runner reuses dense attention buffers for the current batch size only.
+Switching batch sizes releases the runner's reference to the previous layout.
+If you request `return_last_layout=True`, the returned layout keeps its own
+buffers alive until you release it.
+
 ## Check the result
 
 `bash tests/run_cpu.sh` checks tiling, budget constraints and agreement with the

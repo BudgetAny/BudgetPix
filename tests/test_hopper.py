@@ -1,6 +1,7 @@
 """CPU packing invariants; pass --ckpt to compare a real Hopper forward."""
 import argparse
 import sys
+import weakref
 from pathlib import Path
 
 import torch
@@ -37,6 +38,13 @@ def check_forward(ckpt):
     text = torch.randn(2, 256, 1024, device="cuda", dtype=torch.bfloat16)
     mask = torch.ones(2, 256, device="cuda", dtype=torch.bfloat16)
     state = runner.prepare_condition(text, mask, 5.0)
+    dense = runner.dense_layout(2)
+    assert runner.dense_layout(2) is dense
+    runner.predict_x0_cfg(x, t, state, dense, cfg=5.0)
+    old_layout = weakref.ref(dense)
+    del dense
+    runner.dense_layout(1)
+    assert old_layout() is None, "the runner retained the previous batch's attention buffers"
     heterogeneous = x.clone()
     heterogeneous[0].zero_()
     pooled = runner.build_layout(heterogeneous, budget=256, pooled=True)

@@ -26,7 +26,7 @@ class FastMiniT2IRunner:
         self.geo = self.model.geo
         self.dtype = torch.bfloat16
         self.engine = Engine(self.model, device)
-        self._dense = {}
+        self._dense = None
 
     @torch.no_grad()
     def prepare_condition(self, text: torch.Tensor, mask: torch.Tensor, cfg: float) -> dict:
@@ -45,10 +45,11 @@ class FastMiniT2IRunner:
 
     @torch.no_grad()
     def dense_layout(self, batch_size: int):
-        L = self._dense.get(batch_size)
-        if L is None:
-            L = self._dense[batch_size] = self._finish([all_base_tokens(self.geo)] * batch_size)
-        return L
+        # Layouts own the attention work buffers. Keep only the current batch size.
+        if self._dense is None or self._dense.B != batch_size:
+            self._dense = None  # release the old buffers before allocating the next layout
+            self._dense = self._finish([all_base_tokens(self.geo)] * batch_size)
+        return self._dense
 
     @torch.no_grad()
     def build_layout(self, x0: torch.Tensor, *, budget: int, pooled: bool = False):
