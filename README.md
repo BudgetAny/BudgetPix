@@ -83,6 +83,12 @@ python -m budgetpix.minit2i.sample --ckpt checkpoints/budgetpix_minit2i_l_512.pt
 python -m budgetpix.pixeldit.sample --ckpt checkpoints/budgetpix_pixeldit_1024.pt --prompts "a red fox in a snowy forest" --budget 2048 --out samples_pixeldit.png
 ```
 
+#### Optional Hopper inference
+
+For the 512 px MiniT2I-L/16 checkpoint, add `--hopper` to the sampling command
+to use a packed BF16 forward with Triton kernels. Add `--pooled` to share the
+token budget across prompts. See [installation, timing and parity checks](docs/hopper.md).
+
 ## 📚 Citation
 
 ```bibtex
